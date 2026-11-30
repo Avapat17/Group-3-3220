@@ -264,4 +264,167 @@ public class ReceptionistDatabase {
             throw new RuntimeException("Could not cancel appointment.", e);
         }
     }
+
+    public int bookAppointment(int patientId, int availabilityId){
+        String sql = """
+                INSERT INTO appointments (patient_id, availability_id, status)
+                VALUES (?, ?, 'Booked')""";
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, patientId);
+            statement.setInt(2, availabilityId);
+            statement.executeUpdate();
+
+            try (Statement idStatement = connection.createStatement();
+                 ResultSet result = idStatement.executeQuery("SELECT last_insert_rowid()")) {
+                if (!result.next()) throw new SQLException("No appointment ID returned");
+                return result.getInt(1);
+            }
+
+            } catch (SQLException e) {
+                throw new RuntimeException("Could not book appointment", e);
+            }
+
+    }
+
+    public List<Appointment> getAppointments(){
+        List<Appointment> list = new ArrayList<>();
+        String sql = "SELECT id, patient_id, availability_id, status FROM appointments ORDER BY id";
+
+        try(Connection connection = getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet rs = statement.executeQuery()){
+
+        while (rs.next()) {
+            list.add(new Appointment(
+                    rs.getInt("id"),
+            rs.getInt("patient_id"),
+            rs.getInt("availability_id"),
+            rs.getString("status")));
+        }
+        } catch (SQLException e){
+           throw new RuntimeException("Could not load appointment", e);
+        }
+       return list;
+    }
+
+    public int findAvailibilityId(int doctorId, LocalDate date, LocalTime startTime){
+        String sql = """
+                SELECT id FROM availability WHERE doctor_id = ? AND date = ? AND start_time = ?""";
+
+        try(Connection connection = getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql)){
+
+
+            statement.setInt(1, doctorId);
+            statement.setString(2, date.toString());
+            statement.setString(3, startTime.toString());
+
+            try(ResultSet rs = statement.executeQuery()){
+                return rs.next() ? rs.getInt("id") : -1;
+            }
+        }catch (SQLException e){
+            throw new RuntimeException("Could not look up availibility", e);
+        }
+
+
+        }
+
+    public TimeAppointment getAvailabilityById(int availabilityId){
+        String sql = "SELECT id, doctor_id, date, start_time FROM availability WHERE id = ?";
+
+        try (Connection connection = getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql)){
+
+            statement.setInt(1, availabilityId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                if (!rs.next()) return null;
+                return new TimeAppointment(
+                        rs.getInt("id"),
+                        rs.getInt("doctor_id"),
+                        LocalDate.parse(rs.getString("date")),
+                        LocalTime.parse(rs.getString("start_time")));
+            }
+
+            }catch(SQLException e) {
+            throw new RuntimeException("Could not load availability", e);
+         }
+      }
+
+    public List<Doctor> getDoctors(){
+        List<Doctor> list = new ArrayList<>();
+        String sql = """
+                SELECT d.id, d.first_name, d.last_name, ds.specialty_id
+                FROM doctors d
+                LEFT JOIN doctor_specialties ds ON ds.doctor_id = d.id
+                ORDER BY d.id
+                """;
+
+        try (Connection connection = getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet rs = statement.executeQuery()){
+
+            java.util.Map<Integer,Doctor> byId = new java.util.LinkedHashMap<>();
+            while (rs.next()){
+                int id = rs.getInt("id");
+                Doctor d = byId.get(id);
+                if (d == null){
+                    d = new Doctor(id, rs.getString("first_name"),
+                            rs.getString("last_name"), new ArrayList<>());
+                    byId.put(id,d);
+                }
+                int specId = rs.getInt("specialty_id");
+                if(!rs.wasNull()) d.getSpecialtyIds().add(specId);
+            }
+            list.addAll(byId.values());
+        } catch (SQLException e){
+            throw new RuntimeException("Could not load doctors.", e);
+        }
+        return list;
+    }
+
+    public List <Specialty> getSpecialties() {
+        List<Specialty> list = new ArrayList<>();
+        String sql = "SELECT id, name FROM specialties ORDER BY name";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet rs = statement.executeQuery()){
+
+            while (rs.next()) {
+                list.add(new Specialty(rs.getInt("id"), rs.getString("name")));
+            }
+
+        }catch (SQLException e){
+            throw new RuntimeException("Could not load Specialties.", e);
+        }
+        return list;
+    }
+
+    public List<TimeAppointment> getSlotsForDoctorsOnDate(int doctorId, LocalDate date) {
+        List<TimeAppointment> list = new ArrayList<>();
+        String sql = """
+                SELECT id, doctor_id, date, start_time FROM availibility WHERE doctor_id = ? AND date = ? ORDER BY start_time""";
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, doctorId);
+            statement.setString(2, date.toString());
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new TimeAppointment(
+                            rs.getInt("id"),
+                            rs.getInt("doctor_id"),
+                            LocalDate.parse(rs.getString("date")),
+                            LocalTime.parse(rs.getString("start_time"))));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not load slots", e);
+        }
+        return list;
+    }
 }

@@ -6,7 +6,7 @@ import java.util.List;
 
 public class Receptionist {
 
-    private final ReceptionistDatabase database;
+    private static final ReceptionistDatabase database;
 
     public Receptionist(ReceptionistDatabase database) {
         if (database == null) {
@@ -14,12 +14,6 @@ public class Receptionist {
         }
 
         this.database = database;
-    }
-
-    public static int findAvailabilityId(int doctorId, LocalDate date, LocalTime time) {
-    }
-
-    public static Integer BookAppointment(int patientId, int availabilityId) {
     }
 
     public int registerPatient(String name, String phone,
@@ -120,5 +114,37 @@ public class Receptionist {
         }
 
         database.cancelAppointment(appointmentId);
+    }
+    public int bookAppointment(int patientId, int availabilityId){
+        if (patientId <= 0 || availabilityId <= 0 )
+            throw new IllegalArgumentException("Invalifd IDs");
+        return database.bookAppointment(patientId, availabilityId);
+    }
+
+    public static List<Appointment> getAppointments(){
+        return database.getAppointments();
+    }
+
+    public int findAvailibilityId(int doctorId, LocalDate date, LocalTime time){
+        if(doctorId <= 0 || date == null || time == null)
+            throw new IllegalArgumentException("Doctor, date and time are required");
+        return database.findAvailibilityId(doctorId, date, time);
+    }
+
+    public static TimeAppointment getAvailability(int availabilityId){
+        if (availabilityId <= 0) return null;
+        return database.getAvailabilityById(availabilityId);
+    }
+
+    public List <Doctor> getDoctors(){
+        return database.getDoctors();
+    }
+    public List<Specialty> getSpecialties(){
+        return database.getSpecialties();
+    }
+    public List<TimeAppointment> getSlotsForDoctorsOnDate(int doctorId, LocalDate date){
+        if (doctorId <= 0 || date == null)
+            throw new IllegalArgumentException("Doctor and date are required");
+        return database.getSlotsForDoctorsOnDate(doctorId,date);
     }
 }
