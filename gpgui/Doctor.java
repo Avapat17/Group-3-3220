@@ -50,4 +50,8 @@ public class Doctor {
         }
     }
 
+    @Override
+    public String toString(){
+        return id + " - " + firstName + " - " + lastName;
+    }
 }

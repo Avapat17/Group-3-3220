@@ -20,7 +20,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 
-public class Gui extends Application {
+public class ReceptionistGui extends Application {
 
     private final ReceptionistDatabase db = new ReceptionistDatabase(); // call to create table
     private final Receptionist receptionist = new Receptionist(db);
@@ -71,10 +71,10 @@ public class Gui extends Application {
     private final ComboBox<LocalTime> ApptSlot = new ComboBox<>(FXCollections.observableArrayList());
     private final TextField ApptCancelID  = new TextField();
     private final ComboBox<String> ApptFilter = new ComboBox<>(FXCollections.observableArrayList( "All", "Booked", "Cancelled"));
-    private final TableView<Appointment>ApptTable = new TableView<>();
+    private final TableView<AppointmentRow>ApptTable = new TableView<>();
 
     //Display only row so the table can show readable date/time
-    public record AppointmentRow(int id, int patientID, String when, String status){}
+    public record AppointmentRow(int Id, int patientID, String when, String status) {}
     public final Label ApptStatus = new Label();
 
     //Patient handlers
@@ -271,7 +271,7 @@ public class Gui extends Application {
         }
 
         try {
-            doctorId = Integer.parseInt(ApptDoctorIDID.getText().trim());
+            doctorId = Integer.parseInt(ApptDoctorID.getText().trim());
         } catch (NumberFormatException e) {
             ApptStatus.setText("Wrong doctor id format");
             return;
@@ -286,10 +286,10 @@ public class Gui extends Application {
 
         Task<Integer> task = new Task<>(){
             @Override protected Integer call(){
-                int availabilityId = Receptionist.findAvailabilityId(doctorId, date, time);
+                int availabilityId = receptionist.findAvailabilityId(doctorId, date, time);
                 if (availabilityId <= 0)
                     throw new IllegalStateException("Slot doesn't exist");
-                return Receptionist.BookAppointment(patientId, availabilityId);
+                return receptionist.bookAppointment(patientId, availabilityId);
             }
         };
         task.setOnSucceeded( e ->{
@@ -333,8 +333,7 @@ public class Gui extends Application {
         Task<List<Appointment>> task = new Task<>() {
             @Override
             protected List<Appointment> call() {
-                List<Appointment> all = Receptionist.getAppointments();
-                TimeAppointment slot = Receptionist.getAvailability(a.getAvailabilityId());
+                List<Appointment> all = receptionist.getAppointments();
                 if ("All".equals(filter)) return all;
                 return all.stream()
                         .filter(a -> a.getStatus().equals(filter))
@@ -344,12 +343,12 @@ public class Gui extends Application {
         task.setOnSucceeded( e-> {
             ApptTable.getItems().clear();
             for (Appointment a : task.getValue()){
-                TimeAppointment slot = Receptionist.getAvailability(a.getAvailabilityId());
+                TimeAppointment slot = receptionist.getAvailability(a.getAvailabilityId());
 
                 String when = (slot == null)
                         ? "(unknown slot)"
                         : slot.getDate() + " " + slot.getStartTime();
-                ApptTable.getItems().add(new AppointmentRow( a.getID(), a.getPatientId(), when, a.getStatus()));
+                ApptTable.getItems().add(new AppointmentRow( a.getId(), a.getPatientId(), when, a.getStatus()));
             }
         });
         task.setOnFailed( e -> ApptStatus.setText("Error" + task.getException().getMessage()));
@@ -394,15 +393,15 @@ public class Gui extends Application {
 
         //tables
         TableColumn<AppointmentRow, Number> idCol = new TableColumn<> ("ID");
-        idCol.setCellValueFactory( d -> new simpleIntegerProperty(d.getValue().id()));
+        idCol.setCellValueFactory( d -> new SimpleIntegerProperty(d.getValue().Id()));
         TableColumn<AppointmentRow, Number> pidCol= new TableColumn<> ("Patient ID");
-        pidCol.setCellValueFactory( d -> new simpleIntegerProperty(d.getValue().id()));
+        pidCol.setCellValueFactory( d -> new SimpleIntegerProperty(d.getValue().patientID()));
         TableColumn<AppointmentRow, String> WhenCol = new TableColumn<> ("When");
-        WhenCol.setCellValueFactory( d -> new simpleStringProperty(d.getValue().when()));
+        WhenCol.setCellValueFactory( d -> new SimpleStringProperty(d.getValue().when()));
         TableColumn<AppointmentRow, String> stCol = new TableColumn<> ("ID");
-        stCol.setCellValueFactory( d -> new simpleStatusProperty(d.getValue().status()));
+        stCol.setCellValueFactory( d -> new SimpleStringProperty(d.getValue().status()));
 
-        ApptTable.setColumns().setAll(List.of(idCol, pidCol, WhenCol, stCol));
+        ApptTable.getColumns().setAll(List.of(idCol, pidCol, WhenCol, stCol));
         ApptTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         //Button controls
@@ -430,7 +429,9 @@ public class Gui extends Application {
     }
 
     //Doctor Pane
-
+private BorderPane buildDoctorsPane(){
+        
+}
 
     //Patient page
     @Override

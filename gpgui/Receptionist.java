@@ -6,7 +6,7 @@ import java.util.List;
 
 public class Receptionist {
 
-    private static final ReceptionistDatabase database;
+    private final ReceptionistDatabase database;
 
     public Receptionist(ReceptionistDatabase database) {
         if (database == null) {
@@ -121,17 +121,17 @@ public class Receptionist {
         return database.bookAppointment(patientId, availabilityId);
     }
 
-    public static List<Appointment> getAppointments(){
+    public List<Appointment> getAppointments(){
         return database.getAppointments();
     }
 
-    public int findAvailibilityId(int doctorId, LocalDate date, LocalTime time){
+    public int findAvailabilityId(int doctorId, LocalDate date, LocalTime time){
         if(doctorId <= 0 || date == null || time == null)
             throw new IllegalArgumentException("Doctor, date and time are required");
         return database.findAvailibilityId(doctorId, date, time);
     }
 
-    public static TimeAppointment getAvailability(int availabilityId){
+    public TimeAppointment getAvailability(int availabilityId){
         if (availabilityId <= 0) return null;
         return database.getAvailabilityById(availabilityId);
     }
