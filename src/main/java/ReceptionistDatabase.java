@@ -22,6 +22,7 @@ public class ReceptionistDatabase {
         }
     }
 
+    // Connects to the database and turns on foreign keys - NP
     public Connection getConnection() throws SQLException {
         Connection connection = DriverManager.getConnection(URL);
 
@@ -35,6 +36,7 @@ public class ReceptionistDatabase {
         return connection;
     }
 
+    // Creates the tables needed for the clinic database - NP
     public void createTables() throws SQLException {
 
         String[] tables = {
@@ -62,6 +64,7 @@ public class ReceptionistDatabase {
         }
     }
 
+    // Adds a new patient and their information to the database - NP
     public void addPatient(int patientId, String name, String phone,
                            String email, String address) {
 
@@ -82,6 +85,7 @@ public class ReceptionistDatabase {
         }
     }
 
+    // Adds the doctor and connects them to their specialty - NP
     public void addDoctor(int doctorId, String firstName,
                           String lastName, int specialtyId) {
 
@@ -117,6 +121,7 @@ public class ReceptionistDatabase {
         }
     }
 
+    // Gets the available times that have not already been booked - NP
     public List<LocalTime> viewAvailability(int doctorId, LocalDate date) {
 
         List<LocalTime> times = new ArrayList<>();
@@ -149,6 +154,7 @@ public class ReceptionistDatabase {
         return times;
     }
 
+    // Checks the appointment time before adding availability - NP
     public void addAvailability(int doctorId, LocalDate date,
                                 LocalTime startTime) {
 
@@ -177,6 +183,7 @@ public class ReceptionistDatabase {
         }
     }
 
+    // Changes a booked appointment to Cancelled in the database - NP
     public void cancelAppointment(int appointmentId) {
 
         String sql = "UPDATE appointments SET status = 'Cancelled' WHERE id = ? AND status = 'Booked'";
