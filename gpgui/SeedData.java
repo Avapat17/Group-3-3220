@@ -2,7 +2,7 @@ package com.groupproject.gpgui;
 
 import java.util.List;
 
-public class Seed{
+public class SeedData{
 
     public static void main(String[] args) throws Exception{
         

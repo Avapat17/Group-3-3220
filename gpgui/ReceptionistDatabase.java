@@ -40,19 +40,19 @@ public class ReceptionistDatabase {
     public void createTables() throws SQLException {
 
         String[] tables = {
-            "CREATE TABLE IF NOT EXISTS patient (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT, address TEXT, doctor_name TEXT)",
+                "CREATE TABLE IF NOT EXISTS patient (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT, address TEXT, doctor_name TEXT)",
 
-            "CREATE TABLE IF NOT EXISTS doctors (id INTEGER PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS doctors (id INTEGER PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL)",
 
-            "CREATE TABLE IF NOT EXISTS specialties (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS specialties (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
 
-            "CREATE TABLE IF NOT EXISTS doctor_specialties (doctor_id INTEGER, specialty_id INTEGER, PRIMARY KEY (doctor_id, specialty_id), FOREIGN KEY (doctor_id) REFERENCES doctors(id), FOREIGN KEY (specialty_id) REFERENCES specialties(id))",
+                "CREATE TABLE IF NOT EXISTS doctor_specialties (doctor_id INTEGER, specialty_id INTEGER, PRIMARY KEY (doctor_id, specialty_id), FOREIGN KEY (doctor_id) REFERENCES doctors(id), FOREIGN KEY (specialty_id) REFERENCES specialties(id))",
 
-            "CREATE TABLE IF NOT EXISTS availability (id INTEGER PRIMARY KEY AUTOINCREMENT, doctor_id INTEGER NOT NULL, date TEXT NOT NULL, start_time TEXT NOT NULL, UNIQUE (doctor_id, date, start_time), FOREIGN KEY (doctor_id) REFERENCES doctors(id))",
+                "CREATE TABLE IF NOT EXISTS availability (id INTEGER PRIMARY KEY AUTOINCREMENT, doctor_id INTEGER NOT NULL, date TEXT NOT NULL, start_time TEXT NOT NULL, UNIQUE (doctor_id, date, start_time), FOREIGN KEY (doctor_id) REFERENCES doctors(id))",
 
-            "CREATE TABLE IF NOT EXISTS appointments (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL, availability_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Booked' CHECK (status IN ('Booked', 'Cancelled')), FOREIGN KEY (patient_id) REFERENCES patient(id), FOREIGN KEY (availability_id) REFERENCES availability(id))",
+                "CREATE TABLE IF NOT EXISTS appointments (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL, availability_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Booked' CHECK (status IN ('Booked', 'Cancelled')), FOREIGN KEY (patient_id) REFERENCES patient(id), FOREIGN KEY (availability_id) REFERENCES availability(id))",
 
-            "CREATE UNIQUE INDEX IF NOT EXISTS unique_booking ON appointments(availability_id) WHERE status = 'Booked'"
+                "CREATE UNIQUE INDEX IF NOT EXISTS unique_booking ON appointments(availability_id) WHERE status = 'Booked'"
         };
 
         try (Connection connection = getConnection();
@@ -64,23 +64,90 @@ public class ReceptionistDatabase {
         }
     }
 
-    public void addPatient(int patientId, String name, String phone,
-                           String email, String address) {
+    public int addPatient(String name, String phone,
+                          String email, String address,
+                          String doctorName) {
 
-        String sql = "INSERT INTO patient (id, name, phone, email, address) VALUES (?, ?, ?, ?, ?)";
+        String sql = """
+            INSERT INTO patient (name, phone, email, address, doctor_name)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, name);
+            statement.setString(2, phone);
+            statement.setString(3, email);
+            statement.setString(4, address);
+            statement.setString(5, doctorName);
+            statement.executeUpdate();
+
+            //allow SQL to assign the patientID, then retrieve it
+            try (Statement idStatement = connection.createStatement();
+                 ResultSet result = idStatement.executeQuery(
+                         "SELECT last_insert_rowid()")) {
+                if (!result.next()) {
+                    throw new SQLException("Failed to retrieve patient ID.");
+                }
+                return result.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not add patient.", e);
+        }
+    }
+
+    public void modifyPatient(int patientId, String name, String phone,
+                              String email, String address,
+                              String doctorName) {
+
+        String sql = """
+            UPDATE patient
+            SET name = ?, phone = ?, email = ?, address = ?, doctor_name = ?
+            WHERE id = ?
+            """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, name);
+            statement.setString(2, phone);
+            statement.setString(3, email);
+            statement.setString(4, address);
+            statement.setString(5, doctorName);
+            statement.setInt(6, patientId);
+
+            if (statement.executeUpdate() == 0) {
+                throw new IllegalStateException(
+                        "Patient not found.");
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not update patient.", e);
+        }
+    }
+
+    public void findPatient(int patientId) {
+
+        String sql = "SELECT * FROM patient WHERE id = ?";
 
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, patientId);
-            statement.setString(2, name);
-            statement.setString(3, phone);
-            statement.setString(4, email);
-            statement.setString(5, address);
-            statement.executeUpdate();
+
+            try (ResultSet results = statement.executeQuery()) {
+                if (results.next()) {
+                    System.out.println("Patient found: " + results.getString("name")
+                            + ", Doctor: " + results.getString("doctor_name"));
+                } else {
+                    throw new IllegalStateException("Patient not found.");
+                }
+            }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Could not add patient.", e);
+            throw new RuntimeException("Could not search patient.", e);
         }
     }
 
@@ -155,11 +222,11 @@ public class ReceptionistDatabase {
                                 LocalTime startTime) {
 
         if (doctorId <= 0 || date == null || startTime == null ||
-            date.getDayOfWeek().getValue() > 5 ||
-            startTime.isBefore(LocalTime.of(8, 0)) ||
-            startTime.isAfter(LocalTime.of(15, 30)) ||
-            startTime.getMinute() % 30 != 0 ||
-            !startTime.equals(LocalTime.of(startTime.getHour(), startTime.getMinute()))) {
+                date.getDayOfWeek().getValue() > 5 ||
+                startTime.isBefore(LocalTime.of(8, 0)) ||
+                startTime.isAfter(LocalTime.of(15, 30)) ||
+                startTime.getMinute() % 30 != 0 ||
+                !startTime.equals(LocalTime.of(startTime.getHour(), startTime.getMinute()))) {
 
             throw new IllegalArgumentException("Invalid time slot.");
         }
@@ -190,7 +257,7 @@ public class ReceptionistDatabase {
 
             if (statement.executeUpdate() == 0) {
                 throw new IllegalStateException(
-                    "Appointment not found or already cancelled.");
+                        "Appointment not found or already cancelled.");
             }
 
         } catch (SQLException e) {

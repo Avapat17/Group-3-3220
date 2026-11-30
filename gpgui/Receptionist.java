@@ -16,17 +16,47 @@ public class Receptionist {
         this.database = database;
     }
 
-    public void registerPatient(int patientId, String name,
-                                String phone, String email,
-                                String address) {
+    public static int findAvailabilityId(int doctorId, LocalDate date, LocalTime time) {
+    }
+
+    public static Integer BookAppointment(int patientId, int availabilityId) {
+    }
+
+    public int registerPatient(String name, String phone,
+                               String email, String address,
+                               String doctorName) {
+
+        if (name == null || name.isBlank() || phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Invalid patient information.");
+        }
+
+        return database.addPatient(name, phone, email, address, doctorName);
+    }
+
+    public void updatePatient(int patientId, String name,
+                              String phone, String email,
+                              String address, String doctorName) {
 
         if (patientId <= 0 || name == null || name.isBlank()
                 || phone == null || phone.isBlank()) {
             throw new IllegalArgumentException(
-                "Invalid patient information.");
+                    "Invalid patient information.");
         }
 
-        database.addPatient(patientId, name, phone, email, address);
+        database.modifyPatient(patientId, name, phone, email, address,
+                doctorName);
+    }
+
+    public void searchPatient(int patientId) {
+
+        if (patientId <= 0) {
+            throw new IllegalArgumentException(
+                    "Invalid patient ID.");
+        }
+
+        database.findPatient(patientId);
+        //NEED TO DISPLAY SOMETHING IN GUI
     }
 
     public void registerDoctor(int doctorId, String firstName,
@@ -36,7 +66,7 @@ public class Receptionist {
                 || firstName == null || firstName.isBlank()
                 || lastName == null || lastName.isBlank()) {
             throw new IllegalArgumentException(
-                "Invalid doctor information.");
+                    "Invalid doctor information.");
         }
 
         database.addDoctor(doctorId, firstName, lastName, specialtyId);
@@ -46,7 +76,7 @@ public class Receptionist {
 
         if (doctorId <= 0 || date == null) {
             throw new IllegalArgumentException(
-                "Invalid doctor ID or date.");
+                    "Invalid doctor ID or date.");
         }
 
         return database.viewAvailability(doctorId, date);
@@ -57,26 +87,26 @@ public class Receptionist {
 
         if (doctorId <= 0 || date == null || startTime == null) {
             throw new IllegalArgumentException(
-                "Doctor, date and time are required.");
+                    "Doctor, date and time are required.");
         }
 
         DayOfWeek day = date.getDayOfWeek();
 
         if (day == DayOfWeek.SATURDAY ||
-            day == DayOfWeek.SUNDAY) {
+                day == DayOfWeek.SUNDAY) {
             throw new IllegalArgumentException(
-                "The clinic is closed on weekends.");
+                    "The clinic is closed on weekends.");
         }
 
         LocalTime opening = LocalTime.of(8, 0);
         LocalTime lastStart = LocalTime.of(15, 30);
 
         if (startTime.isBefore(opening) ||
-            startTime.isAfter(lastStart) ||
-            startTime.getMinute() % 30 != 0){
+                startTime.isAfter(lastStart) ||
+                startTime.getMinute() % 30 != 0){
 
             throw new IllegalArgumentException(
-                "Invalid appointment time.");
+                    "Invalid appointment time.");
         }
 
         database.addAvailability(doctorId, date, startTime);
@@ -86,7 +116,7 @@ public class Receptionist {
 
         if (appointmentId <= 0) {
             throw new IllegalArgumentException(
-                "Invalid appointment ID.");
+                    "Invalid appointment ID.");
         }
 
         database.cancelAppointment(appointmentId);
