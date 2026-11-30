@@ -6,6 +6,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 
+//this class represents a doctor in the system, including their ID, first name, last name, and a list of specialty IDs associated with them
+//a doctor can have multiple specialties, and each specialty can be associated with multiple doctors
+//thus doctor stores a list of specialty IDs for every doctor
+// - AM
+
 //creating doctor profile with each individual doctor and specialty IDs
 public class Doctor {
     

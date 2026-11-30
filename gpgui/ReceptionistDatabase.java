@@ -6,14 +6,20 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+// this class manages the database operations related to receptionists, including adding doctors, viewing and managing doctor availability, and cancelling appointments
+// it interacts with the SQLite database to perform these operations and ensures that the necessary tables are created if they do not exist
+// - NP
+
 public class ReceptionistDatabase {
 
     private final String URL;
 
+    // creates a new instance of ReceptionistDatabase with the default database file name "doctorsoffice.db"
     public ReceptionistDatabase() {
         this("doctorsoffice.db");
     }
 
+    // creates a new instance of ReceptionistDatabase with the specified database file name
     public ReceptionistDatabase(String fileName) {
         URL = "jdbc:sqlite:" + fileName;
 
@@ -37,6 +43,7 @@ public class ReceptionistDatabase {
         return connection;
     }
 
+    // creates the necessary tables in the database if they do not already exist
     public void createTables() throws SQLException {
 
         String[] tables = {
@@ -64,93 +71,8 @@ public class ReceptionistDatabase {
         }
     }
 
-    public int addPatient(String name, String phone,
-                          String email, String address,
-                          String doctorName) {
-
-        String sql = """
-            INSERT INTO patient (name, phone, email, address, doctor_name)
-            VALUES (?, ?, ?, ?, ?)
-            """;
-
-        try (Connection connection = getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, name);
-            statement.setString(2, phone);
-            statement.setString(3, email);
-            statement.setString(4, address);
-            statement.setString(5, doctorName);
-            statement.executeUpdate();
-
-        //allow SQL to assign the patientID, then retrieve it
-            try (Statement idStatement = connection.createStatement();
-                 ResultSet result = idStatement.executeQuery(
-                    "SELECT last_insert_rowid()")) {
-                if (!result.next()) {
-                    throw new SQLException("Failed to retrieve patient ID.");
-                }
-                return result.getInt(1);
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not add patient.", e);
-        }
-    }
-
-    public void modifyPatient(int patientId, String name, String phone,
-                              String email, String address,
-                              String doctorName) {
-
-        String sql = """
-            UPDATE patient
-            SET name = ?, phone = ?, email = ?, address = ?, doctor_name = ?
-            WHERE id = ?
-            """;
-
-        try (Connection connection = getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, name);
-            statement.setString(2, phone);
-            statement.setString(3, email);
-            statement.setString(4, address);
-            statement.setString(5, doctorName);
-            statement.setInt(6, patientId);
-
-            if (statement.executeUpdate() == 0) {
-                throw new IllegalStateException(
-                    "Patient not found.");
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not update patient.", e);
-        }
-    }
-
-    public void findPatient(int patientId) {
-
-        String sql = "SELECT * FROM patient WHERE id = ?";
-
-        try (Connection connection = getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, patientId);
-
-            try (ResultSet results = statement.executeQuery()) {
-                if (results.next()) {
-                    System.out.println("Patient found: " + results.getString("name")
-                        + ", Doctor: " + results.getString("doctor_name"));
-                } else {
-                    throw new IllegalStateException("Patient not found.");
-                }
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not search patient.", e);
-        }
-    }
-
+    // adds a new doctor to the database with the specified doctor ID, first name, last name, and specialty ID
+    // it inserts the doctor into the "doctors" table and associates the doctor with the specified specialty in the "doctor_specialties" table
     public void addDoctor(int doctorId, String firstName,
                           String lastName, int specialtyId) {
 
@@ -186,6 +108,9 @@ public class ReceptionistDatabase {
         }
     }
 
+    // retrieves the available time slots for a specific doctor on a given date from the database
+    // it queries the "availability" table to find the start times of available slots for the specified doctor
+    // and date, excluding any slots that are already booked in the "appointments" table
     public List<LocalTime> viewAvailability(int doctorId, LocalDate date) {
 
         List<LocalTime> times = new ArrayList<>();
@@ -218,6 +143,8 @@ public class ReceptionistDatabase {
         return times;
     }
 
+    // adds a new availability slot for a specific doctor on a given date and time to the database
+    // it inserts the availability into the "availability" table, ensuring that the slot is valid and does not conflict with existing bookings
     public void addAvailability(int doctorId, LocalDate date,
                                 LocalTime startTime) {
 
@@ -246,6 +173,9 @@ public class ReceptionistDatabase {
         }
     }
 
+    // cancels an appointment in the database
+    // it updates the status of the appointment to "Cancelled" in the "appointments" table, ensuring that the
+    // appointment exists and is currently booked
     public void cancelAppointment(int appointmentId) {
 
         String sql = "UPDATE appointments SET status = 'Cancelled' WHERE id = ? AND status = 'Booked'";

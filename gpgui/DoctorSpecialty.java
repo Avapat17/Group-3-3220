@@ -1,9 +1,13 @@
 package com.groupproject.gpgui;
 
+    //this class represents the relationship between a doctor and their specialty, including the doctor's ID and the specialty's ID
+    //it bridges Doctor and Specialty classes, allowing for the association of multiple specialties with a single doctor and vice versa
+    // - AM
+
 public class DoctorSpecialty {
 
-    private int doctorId; //stores doctorID
-    private int specialtyId; //stores specialtyID
+    private int doctorId; 
+    private int specialtyId;
 
     public DoctorSpecialty() {}
 
