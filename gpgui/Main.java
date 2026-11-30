@@ -3,6 +3,10 @@ import javafx.application.Application;
 
 import java.sql.*;
 import java.util.Scanner;
+import javafx.application.Application;
+
+import java.sql.*;
+import java.util.Scanner;
 
 
 
