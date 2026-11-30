@@ -11,25 +11,25 @@ public class TimeAppointment {
 
     public TimeAppointment(int id, int doctorId,
                            LocalDate date, LocalTime startTime) {
-
+    // Checks that the ID are valid - NP
         if (id <= 0 || doctorId <= 0) {
-            throw new IllegalArgumentException("Invalid ID.");
+            throw new IllegalArgumentException("Invalid.");
         }
 
         if (date == null || startTime == null) {
-            throw new IllegalArgumentException("Date and time are required.");
+            throw new IllegalArgumentException("Please enter the required data and time");
         }
-
+    // Does not allow appointments to be booked on the weekends - NP
         if (date.getDayOfWeek() == DayOfWeek.SATURDAY ||
             date.getDayOfWeek() == DayOfWeek.SUNDAY) {
-            throw new IllegalArgumentException("Clinic is closed on weekends.");
+            throw new IllegalArgumentException("Please book during clinic's open hours.");
         }
-
+    //Make sure the appointments are booked during clinic working hours and only allowes 30 minute appointment times -NP
         if (startTime.isBefore(LocalTime.of(8, 0)) ||
         	    startTime.isAfter(LocalTime.of(15, 30)) ||
         	    startTime.getMinute() % 30 != 0) {
 
-        	    throw new IllegalArgumentException("Invalid appointment time.");
+        	    throw new IllegalArgumentException("Invalid appointment time, please enter a valid appointment.");
         	}
 
         this.id = id;
@@ -54,7 +54,4 @@ public class TimeAppointment {
         return startTime;
     }
 
-    public LocalTime getEndTime() {
-        return startTime.plusMinutes(30);
-    }
 }
