@@ -1,4 +1,3 @@
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.DayOfWeek;
@@ -15,7 +14,7 @@ public class Receptionist {
 
         this.database = database;
     }
-
+    //Checks the patients information before adding them to the database to ensure it is all valid -NP
     public void registerPatient(int patientId, String name,
                                 String phone, String email,
                                 String address) {
@@ -28,7 +27,7 @@ public class Receptionist {
 
         database.addPatient(patientId, name, phone, email, address);
     }
-
+    //Checks doctor information before registering the new doctor -NP
     public void registerDoctor(int doctorId, String firstName,
                                String lastName, int specialtyId) {
 
@@ -41,7 +40,7 @@ public class Receptionist {
 
         database.addDoctor(doctorId, firstName, lastName, specialtyId);
     }
-
+    //Gets the available appointment times for a specific doctor -NP
     public List<LocalTime> viewAvailability(int doctorId, LocalDate date) {
 
         if (doctorId <= 0 || date == null) {
@@ -51,7 +50,7 @@ public class Receptionist {
 
         return database.viewAvailability(doctorId, date);
     }
-
+    //Makes sure the appointment is only on a weekday and during opening hours - NP
     public void manageAvailability(int doctorId, LocalDate date,
                                    LocalTime startTime) {
 
@@ -81,7 +80,7 @@ public class Receptionist {
 
         database.addAvailability(doctorId, date, startTime);
     }
-
+    // Sends the appointment ID to the database to cancel the booking -NP
     public void cancelAppointment(int appointmentId) {
 
         if (appointmentId <= 0) {
