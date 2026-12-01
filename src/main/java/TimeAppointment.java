@@ -3,7 +3,7 @@ import java.time.LocalTime;
 import java.time.DayOfWeek;
 
 public class TimeAppointment {
-
+    //Stores appointment id, doctor id, date and appointment starttime, private classes so no other classes can change them -NP
     private int id;
     private int doctorId;
     private LocalDate date;
@@ -13,7 +13,7 @@ public class TimeAppointment {
                            LocalDate date, LocalTime startTime) {
     // Checks that the ID are valid - NP
         if (id <= 0 || doctorId <= 0) {
-            throw new IllegalArgumentException("Invalid.");
+            throw new IllegalArgumentException("Invalid Doctor ID");
         }
 
         if (date == null || startTime == null) {
@@ -53,5 +53,4 @@ public class TimeAppointment {
     public LocalTime getStartTime() {
         return startTime;
     }
-
 }
