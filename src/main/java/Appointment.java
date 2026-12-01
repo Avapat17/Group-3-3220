@@ -1,5 +1,5 @@
 public class Appointment {
-
+    // storing the appointment ID, patient ID, availalility, booking status. The IDs do not change when appointment is created only status changes -NP
     private final int id;
     private final int patientId;
     private final int availabilityId;
@@ -8,7 +8,7 @@ public class Appointment {
     public Appointment(int id, int patientId,
                        int availabilityId, String status) {
         
-        //checks  that all of the inputted IDs are valid -NP
+        //checks  that all of the inputted IDs are valid, stops the possiblility of invalid appointments being created -NP
         if (id <= 0 || patientId <= 0 || availabilityId <= 0) {
             throw new IllegalArgumentException("Invalid ID.");
         }
@@ -24,7 +24,7 @@ public class Appointment {
         this.availabilityId = availabilityId;
         this.status = status;
     }
-
+    // getter methods are allowing other classes to access the ids private attribute without changing the values -NP
     public int getId() {
         return id;
     }
