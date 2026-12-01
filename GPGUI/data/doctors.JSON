@@ -1,0 +1,6 @@
+[
+  { "id": 1, "firstName": "Alice",  "lastName": "Nguyen", "specialtyID": 1 },
+  { "id": 2, "firstName": "Brian",  "lastName": "Patel",  "specialtyID": [2, 3] },
+  { "id": 3, "firstName": "Chloe",  "lastName": "Kim",    "specialtyID": 3 },
+  { "id": 4, "firstName": "Daniel", "lastName": "Osei",   "specialtyID": 4 }
+]

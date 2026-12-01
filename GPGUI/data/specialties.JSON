@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "Cardiology" },
+  { "id": 2, "name": "Dermatology" },
+  { "id": 3, "name": "General Practice" },
+  { "id": 4, "name": "Pediatrics" },
+  { "id": 5, "name": "Neurology" }
+]
