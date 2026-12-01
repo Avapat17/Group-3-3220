@@ -4,7 +4,7 @@ import java.time.DayOfWeek;
 import java.util.List;
 
 public class Receptionist {
-
+    //database operations are seperate from receptionist methods
     private final ReceptionistDatabase database;
 
     public Receptionist(ReceptionistDatabase database) {
@@ -14,7 +14,7 @@ public class Receptionist {
 
         this.database = database;
     }
-    //Checks the patients information before adding them to the database to ensure it is all valid -NP
+    //Checks the patients information before adding them to the database to ensure it is all valid before adding to database -NP
     public void registerPatient(int patientId, String name,
                                 String phone, String email,
                                 String address) {
@@ -50,7 +50,7 @@ public class Receptionist {
 
         return database.viewAvailability(doctorId, date);
     }
-    //Makes sure the appointment is only on a weekday and during opening hours - NP
+    //Makes sure the appointment is only on a weekday and during opening hours with 30 minute intervals - NP
     public void manageAvailability(int doctorId, LocalDate date,
                                    LocalTime startTime) {
 
