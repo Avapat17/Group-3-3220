@@ -22,7 +22,7 @@ public class ReceptionistDatabase {
         }
     }
 
-    // Connects to the database and turns on foreign keys - NP
+    // Connects to the database using JDBC, foreign keys are used to maintain relationships between tables - NP
     public Connection getConnection() throws SQLException {
         Connection connection = DriverManager.getConnection(URL);
 
@@ -36,7 +36,7 @@ public class ReceptionistDatabase {
         return connection;
     }
 
-    // Creates the tables needed for the clinic database - NP
+    // Creates the tables needed for patient doctor and appointment information - NP
     public void createTables() throws SQLException {
 
         String[] tables = {
@@ -91,7 +91,7 @@ public class ReceptionistDatabase {
 
         String sql1 = "INSERT INTO doctors (id, first_name, last_name) VALUES (?, ?, ?)";
         String sql2 = "INSERT INTO doctor_specialties (doctor_id, specialty_id) VALUES (?, ?)";
-
+        // Uses a transaction so both doctor registration updates are saved together or none are saved if one fails -NP
         try (Connection connection = getConnection()) {
             connection.setAutoCommit(false);
 
